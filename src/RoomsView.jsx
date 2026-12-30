@@ -1,8 +1,10 @@
 import {useEffect, useState} from 'react';
 import DateField from './DateField.jsx';
+import {filterRoomsByCapacity} from './roomFilter.js';
 
 export default function RoomsView({onBookRoom}) {
   const [date, setDate] = useState('2027-03-15');
+  const [attendeesInput, setAttendeesInput] = useState('');
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -32,6 +34,12 @@ export default function RoomsView({onBookRoom}) {
     };
   }, [date]);
 
+  const {
+    rooms: visibleRooms,
+    minCapacity,
+    error: filterError,
+  } = filterRoomsByCapacity(rooms, attendeesInput);
+
   return (
     <section className="page-section">
       <h1 className="page-title">Phòng họp</h1>
@@ -44,15 +52,34 @@ export default function RoomsView({onBookRoom}) {
           className="date-pill"
           ariaLabel="Lọc theo ngày"
         />
+        <label className="capacity-filter">
+          <span className="capacity-filter-label">Số người:</span>
+          <input
+            type="text"
+            inputMode="numeric"
+            className="capacity-filter-input"
+            value={attendeesInput}
+            onChange={(event) => setAttendeesInput(event.target.value)}
+            placeholder="Tất cả"
+            aria-label="Lọc theo số người dự họp"
+          />
+        </label>
       </div>
 
       {error && <p className="feedback error">{error}</p>}
+      {filterError && <p className="feedback error">{filterError}</p>}
 
       {loading ? (
         <p className="muted-text">Đang tải danh sách phòng...</p>
+      ) : visibleRooms.length === 0 ? (
+        <p className="muted-text">
+          {minCapacity !== null
+            ? `Không có phòng nào chứa được từ ${minCapacity} người.`
+            : 'Không có phòng họp nào.'}
+        </p>
       ) : (
         <div className="card-grid">
-          {rooms.map((room) => {
+          {visibleRooms.map((room) => {
             const slots = room.bookedSlots || [];
             return (
               <article key={room.id} className="card">
