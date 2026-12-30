@@ -35,5 +35,11 @@ describe('room capacity filter helpers', () => {
       assert.ok(result.error.length > 0, `Expected error for "${badInput}"`);
       assert.equal(result.rooms.length, 3);
     }
+
+    const overflow = filterRoomsByCapacity(sampleRooms, '99999999999999999');
+    assert.equal(overflow.minCapacity, null);
+    assert.equal(overflow.error, 'Số người dự họp quá lớn.');
+    assert.equal(overflow.rooms.length, 3);
   });
 });
+

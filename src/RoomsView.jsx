@@ -52,7 +52,7 @@ export default function RoomsView({onBookRoom}) {
           className="date-pill"
           ariaLabel="Lọc theo ngày"
         />
-        <label className="capacity-filter">
+        <label className={`capacity-filter${filterError ? ' invalid' : ''}`}>
           <span className="capacity-filter-label">Số người:</span>
           <input
             type="text"
@@ -62,12 +62,18 @@ export default function RoomsView({onBookRoom}) {
             onChange={(event) => setAttendeesInput(event.target.value)}
             placeholder="Tất cả"
             aria-label="Lọc theo số người dự họp"
+            aria-invalid={Boolean(filterError)}
+            aria-describedby={filterError ? 'capacity-filter-error' : undefined}
           />
         </label>
       </div>
 
       {error && <p className="feedback error">{error}</p>}
-      {filterError && <p className="feedback error">{filterError}</p>}
+      {filterError && (
+        <p id="capacity-filter-error" className="feedback error filter-feedback" role="alert">
+          {filterError}
+        </p>
+      )}
 
       {loading ? (
         <p className="muted-text">Đang tải danh sách phòng...</p>

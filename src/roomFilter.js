@@ -17,7 +17,14 @@ export function parseAttendeeFilter(rawValue) {
   }
 
   const parsed = Number(trimmed);
-  if (!Number.isSafeInteger(parsed) || parsed <= 0) {
+  if (!Number.isSafeInteger(parsed)) {
+    return {
+      valid: false,
+      minCapacity: null,
+      error: 'Số người dự họp quá lớn.',
+    };
+  }
+  if (parsed <= 0) {
     return {
       valid: false,
       minCapacity: null,
@@ -42,3 +49,4 @@ export function filterRoomsByCapacity(rooms, rawValue) {
   const filtered = rooms.filter((room) => Number(room.capacity) >= minCapacity);
   return {rooms: filtered, minCapacity, error: ''};
 }
+
